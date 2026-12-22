@@ -59,6 +59,10 @@
     "message": "Serverleiste",
     "description": "PingPlugin.Configuration"
   },
+  "ServerBarFixedWidth": {
+    "message": "Feste Breite beibehalten",
+    "description": "PingPlugin.Configuration"
+  },
   "DefaultDisplay": {
     "message": "Standardanzeige",
     "description": "PingPlugin.Configuration"

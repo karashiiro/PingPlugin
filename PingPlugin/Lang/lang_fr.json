@@ -59,6 +59,10 @@
     "message": "Server bar",
     "description": "PingPlugin.Configuration"
   },
+  "ServerBarFixedWidth": {
+    "message": "Conserver une largeur fixe",
+    "description": "PingPlugin.Configuration"
+  },
   "DefaultDisplay": {
     "message": "Affichage défaut",
     "description": "PingPlugin.Configuration"

@@ -1,6 +1,7 @@
 ﻿using CheapLoc;
 using Dalamud.Game.Gui.Dtr;
 using Dalamud.Interface;
+using Dalamud.Interface.GameFonts;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using Dalamud.Bindings.ImGui;
@@ -13,6 +14,7 @@ using System.Numerics;
 using System.Threading;
 using Dalamud;
 using Dalamud.Interface.ManagedFontAtlas;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 
 namespace PingPlugin
@@ -24,6 +26,10 @@ namespace PingPlugin
         private readonly IUiBuilder uiBuilder;
         private readonly PingConfiguration config;
         private readonly IPluginLog pluginLog;
+        private readonly IDtrBar dtrBar;
+        private readonly IFontHandle dtrFont;
+        private const float DtrGrowSpeed = 80f;
+        private const float DtrShrinkSpeed = 30f;
 
         private readonly Func<PingTrackerKind, PingTracker> requestPingTracker;
 
@@ -34,6 +40,8 @@ namespace PingPlugin
         private bool configVisible;
         private Thread dtrEntryLoadThread;
         private IDtrBarEntry dtrEntry;
+        private string dtrText;
+        private float dtrWidth;
         private bool fontLoaded;
         private IFontHandle uiFont;
         private bool disposing;
@@ -56,6 +64,8 @@ namespace PingPlugin
 
             this.requestPingTracker = requestPingTracker;
 
+            this.dtrBar = dtrBar;
+            this.dtrFont = this.uiBuilder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.Axis14));
             InitializeDtrBar(dtrBar);
 
             this.BuildFont();
@@ -71,6 +81,8 @@ namespace PingPlugin
             {
                 this.dtrEntry.Shown = serverBarShown;
             }
+
+            UpdateDtrBar();
 
             if (this.config.HideOverlaysDuringCutscenes && CutsceneActive)
                 return;
@@ -220,6 +232,12 @@ namespace PingPlugin
                     {
                         this.config.ServerBarDisplayAverage = serverBarDisplayAverage;
                         this.pingTracker.ForceSendMessage();
+                        this.config.Save();
+                    }
+
+                    var serverBarFixedWidth = this.config.ServerBarFixedWidth;
+                    if (ImGui.Checkbox(Loc.Localize("ServerBarFixedWidth", "Keep a fixed width"), ref serverBarFixedWidth)) {
+                        this.config.ServerBarFixedWidth = serverBarFixedWidth;
                         this.config.Save();
                     }
 
@@ -410,7 +428,70 @@ namespace PingPlugin
                 text += $"{payload.AverageRTT}ms";
             }
 
-            this.dtrEntry.Text = text;
+            this.dtrText = text;
+        }
+
+        private void UpdateDtrBar() {
+            if (this.dtrEntry is not { Shown: true }) {
+                return;
+            }
+
+            var current = this.dtrEntry.Text?.TextValue ?? "";
+            var update = this.dtrText ?? current;
+
+            var isLast = IsDtrEntryLast();
+            if (isLast || this.config.ServerBarFixedWidth || !this.dtrFont.Available) {
+                this.dtrWidth = 0;
+                SetDtrEntry(update, isLast || !this.config.ServerBarFixedWidth ? (ushort) 0 : GetDtrBarEntryWidth());
+                return;
+            }
+
+            var targetWidth = MeasureDtrText(update);
+            if (this.dtrWidth == 0) {
+                this.dtrWidth = targetWidth;
+            }
+
+            var speed = targetWidth > this.dtrWidth ? DtrGrowSpeed : DtrShrinkSpeed;
+            var step = speed * ImGui.GetIO().DeltaTime;
+            this.dtrWidth += Math.Clamp(targetWidth - this.dtrWidth, -step, step);
+
+            SetDtrEntry(this.dtrWidth >= targetWidth ? update : current, (ushort) this.dtrWidth);
+        }
+
+        private bool IsDtrEntryLast() {
+            var lastShown = this.dtrBar.Entries.LastOrDefault(entry => entry.Shown && !entry.UserHidden);
+            
+            return lastShown?.Title == this.dtrEntry.Title;
+        }
+
+        private float MeasureDtrText(string text) {
+            using (this.dtrFont.Push()) {
+                return MathF.Ceiling(ImGui.CalcTextSize(text).X / ImGuiHelpers.GlobalScale) + 2;
+            }
+        }
+
+        private void SetDtrEntry(string text, ushort minWidth) {
+            if (this.dtrEntry.MinimumWidth != minWidth) {
+                this.dtrEntry.MinimumWidth = minWidth;
+            }
+
+            if (this.dtrEntry.Text?.TextValue != text) {
+                this.dtrEntry.Text = text;
+            }
+        }
+
+        private ushort GetDtrBarEntryWidth() {
+            ushort minWidth = 0;
+            
+            if (this.config.ServerBarDisplayLast) {
+                minWidth += 55;
+            }
+
+            if (this.config.ServerBarDisplayAverage) {
+                minWidth += 55;
+            }
+            
+            return minWidth;
         }
 
         private void DrawGraph()
@@ -522,6 +603,7 @@ namespace PingPlugin
 
             this.dtrEntryLoadThread?.Join();
             this.dtrEntry?.Remove();
+            this.dtrFont.Dispose();
         }
     }
 }

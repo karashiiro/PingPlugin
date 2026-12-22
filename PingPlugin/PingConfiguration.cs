@@ -33,6 +33,7 @@ namespace PingPlugin
         public bool MicroDisplayAverage { get; set; }
         public bool ServerBarDisplayLast { get; set; } = true;
         public bool ServerBarDisplayAverage { get; set; }
+        public bool ServerBarFixedWidth { get; set; }
         public DisplayMode DisplayMode { get; set; }
         public bool HideErrors { get; set; } // Generally, the errors are just timeouts, so you may want to hide them.
         public bool HideOverlaysDuringCutscenes { get; set; }
@@ -102,6 +103,7 @@ namespace PingPlugin
             MonitorIsVisible = true;
             MicroDisplayLast = true;
             ServerBarDisplayLast = true;
+            ServerBarFixedWidth = false;
             PingQueueSize = 20;
             Lang = LangKind.en.ToString();
         }

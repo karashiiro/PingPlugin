@@ -59,6 +59,10 @@
     "message": "サーバー情報",
     "description": "PingPlugin.Configuration"
   },
+  "ServerBarFixedWidth": {
+    "message": "幅を固定する",
+    "description": "PingPlugin.Configuration"
+  },
   "DefaultDisplay": {
     "message": "デフォディスプレイ",
     "description": "PingPlugin.Configuration"
