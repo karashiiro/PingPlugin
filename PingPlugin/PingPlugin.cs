@@ -68,6 +68,11 @@ namespace PingPlugin
                 throw new InvalidOperationException($"Failed to create ping tracker \"{kind}\". The provided arguments may be incorrect.");
             }
             
+            if (this.ui != null)
+            {
+                this.pingTracker.OnPingUpdated += this.ui.UpdateDtrBarPing;
+            }
+
             this.pingTracker.Start();
             
             return newTracker;

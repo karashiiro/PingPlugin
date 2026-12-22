@@ -59,6 +59,10 @@
     "message": "Server bar",
     "description": "PingPlugin.Configuration"
   },
+  "ServerBarFixedWidth": {
+    "message": "Mantener un ancho fijo",
+    "description": "PingPlugin.Configuration"
+  },
   "DefaultDisplay": {
     "message": "Visualizador defecto",
     "description": "PingPlugin.Configuration"

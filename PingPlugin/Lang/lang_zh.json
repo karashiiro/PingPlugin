@@ -59,6 +59,10 @@
     "message": "Server bar",
     "description": "PingPlugin.Configuration"
   },
+  "ServerBarFixedWidth": {
+    "message": "保持固定宽度",
+    "description": "PingPlugin.Configuration"
+  },
   "DefaultDisplay": {
     "message": "缺省显示",
     "description": "PingPlugin.Configuration"
