@@ -104,7 +104,6 @@ namespace PingPlugin
                     try
                     {
                         this.dtrEntry = dtrBar.Get(dtrBarTitle + i);
-                        this.dtrEntry.MinimumWidth = GetDtrBarEntryWidth();
                         this.dtrEntry.Text = "Pinging...";
                         this.dtrEntry.Shown = false;
                     }
@@ -213,7 +212,6 @@ namespace PingPlugin
                     {
                         this.config.ServerBarDisplayLast = serverBarDisplayLast;
                         this.pingTracker.ForceSendMessage();
-                        this.dtrEntry.MinimumWidth = GetDtrBarEntryWidth();
                         this.config.Save();
                     }
 
@@ -222,7 +220,6 @@ namespace PingPlugin
                     {
                         this.config.ServerBarDisplayAverage = serverBarDisplayAverage;
                         this.pingTracker.ForceSendMessage();
-                        this.dtrEntry.MinimumWidth = GetDtrBarEntryWidth();
                         this.config.Save();
                     }
 
@@ -414,14 +411,6 @@ namespace PingPlugin
             }
 
             this.dtrEntry.Text = text;
-        }
-
-        private ushort GetDtrBarEntryWidth()
-        {
-            ushort minWidth = 0;
-            if (this.config.ServerBarDisplayLast) minWidth += 55;
-            if (this.config.ServerBarDisplayAverage) minWidth += 55;
-            return minWidth;
         }
 
         private void DrawGraph()
